@@ -115,6 +115,9 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 
 # Use DATABASE_URL if available (production), otherwise SQLite (development)
 DATABASE_URL = os.environ.get('DATABASE_URL')
+if get_bool_env('RENDER', False) and not DATABASE_URL:
+    raise ImproperlyConfigured('DATABASE_URL must be set on Render.')
+
 if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.config(
