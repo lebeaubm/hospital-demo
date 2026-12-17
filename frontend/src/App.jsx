@@ -12,6 +12,7 @@ import DoctorsList from './pages/DoctorsList'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Referral from './pages/Referral'
 import Services from './pages/Services'
 import ServiceCardiology from './pages/ServiceCardiology'
 import ServiceOrthopedics from './pages/ServiceOrthopedics'
@@ -50,7 +51,7 @@ const pageTitles = {
   '/': 'Home', '/about': 'About Us', '/team': 'Our Team', '/services': 'Services',
   '/services/primary-care': 'Primary Care', '/services/cardiology': 'Cardiology',
   '/services/orthopedics': 'Orthopedics', '/services/pediatrics': 'Pediatrics',
-  '/careers': 'Careers', '/contact': 'Contact Us', '/doctors': 'Doctors',
+  '/careers': 'Careers', '/contact': 'Contact Us', '/doctors': 'Doctors', '/referral': 'Refer a Patient',
   '/login': 'Sign In', '/register': 'Sign Up', '/portal': 'Patient Portal', '/portal/profile': 'My Profile',
   '/portal/appointments': 'My Appointments', '/portal/appointments/request': 'Request Appointment',
   '/portal/records': 'Medical Records', '/portal/prescriptions': 'Prescriptions',
@@ -240,6 +241,7 @@ function App() {
           <Route path="/services/pediatrics" element={<ServicePediatrics />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/referral" element={<Referral />} />
           <Route path="/doctors" element={<DoctorsList />} />
           <Route path="/doctors/:id" element={<DoctorDetail />} />
           <Route path="/login" element={<Login />} />
@@ -417,6 +419,7 @@ function App() {
                 <NavLink to="/team">Team</NavLink>
                 <NavLink to="/careers">Careers</NavLink>
                 <NavLink to="/contact">Contact</NavLink>
+                <NavLink to="/referral">Refer a patient</NavLink>
               </nav>
               <p className="small text-muted mt-3 mb-0">Peaceloving Home Health Inc. · Demo site</p>
             </div>
