@@ -175,6 +175,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Media files (user-uploaded content)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+F2F_TEMPLATE_BASE64_PATH = os.environ.get('F2F_TEMPLATE_BASE64_PATH', '/etc/secrets/f2f-encounter.pdf.b64')
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 
 # WhiteNoise configuration for production static file serving

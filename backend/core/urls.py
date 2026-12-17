@@ -1,4 +1,5 @@
 from django.urls import path
+from .f2f_views import F2FTemplateDownloadView
 from .emr_views import DemoEMRChartView, DemoEMRNoteCreateView, DemoEMRNoteUpdateView, DemoEMRPatientListView
 from .emr_workflow_views import (
     DemoEMRAssessmentCreateView, DemoEMRDashboardView, DemoEMRPatientStatusView,
@@ -110,6 +111,7 @@ urlpatterns = [
     path("careers/applications/", CareerApplicationCreateView.as_view(), name="career_application_create"),
     path("contact/messages/", ContactMessageCreateView.as_view(), name="contact_message_create"),
     path("doctors/", DoctorListView.as_view(), name="doctor_list"),
+    path("staff/forms/f2f/download/", F2FTemplateDownloadView.as_view(), name="f2f_template_download"),
     path("doctors/<int:pk>/", DoctorDetailView.as_view(), name="doctor_detail"),
     path("patients/me/", PatientMeView.as_view(), name="patient_me"),
     path("staff/me/", StaffMeView.as_view(), name="staff_me"),
