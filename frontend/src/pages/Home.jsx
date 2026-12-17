@@ -131,8 +131,8 @@ export default function Home() {
               <p><Link to="/contact">Contact our office</Link> with the name of your insurance plan. We can discuss coverage and payment options.</p>
             </details>
             <details className="home-faq__item">
-              <summary>Where can my doctor find the face-to-face encounter form?</summary>
-              <p>The blank F2F template is available under <Link to="/doctors#doctor-resources">Doctor resources</Link>.</p>
+              <summary>Where do you provide home health care?</summary>
+              <p>We serve communities across six Southern California counties. <Link to="/contact">Contact our office</Link> to confirm availability at your address.</p>
             </details>
           </div>
         </div>
