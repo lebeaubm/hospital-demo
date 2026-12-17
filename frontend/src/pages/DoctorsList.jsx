@@ -4,8 +4,11 @@ import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { SkeletonDoctorCard } from '../components/SkeletonLoader'
 import ErrorAlert from '../components/ErrorAlert'
+import StaffF2FDownload from '../components/StaffF2FDownload'
+import { useAuth } from '../context/AuthContext'
 
 export default function DoctorsList() {
+  const { isStaff } = useAuth()
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -94,6 +97,8 @@ export default function DoctorsList() {
     <div className="py-4">
       <PageHeader title="Find a Doctor" description="Search by name, specialty, or location, then view a doctor’s details." eyebrow="Doctor directory" />
       
+      {isStaff && <StaffF2FDownload />}
+
       {/* Search and Filter Controls */}
       <div className="card mb-4 shadow-sm">
         <div className="card-body">
