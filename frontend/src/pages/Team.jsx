@@ -8,6 +8,7 @@ export default function Team() {
       <PageHero eyebrow="Our team" title="Your home health team" description="Nurses, therapists, aides, and coordinators work with you, your family, and your physician."
         image="https://images.unsplash.com/photo-1666214280557-f1b5022eb634?auto=format&fit=crop&w=1000&q=85" imageAlt="Healthcare professionals working together in a clinical setting">
         <Link className="btn btn-primary" to="/contact">Contact us</Link>
+        <Link className="btn btn-outline-primary" to="/doctors#doctor-resources">Doctor resources</Link>
       </PageHero>
       <section className="page-section" aria-labelledby="team-roles-title">
         <div className="section-heading"><h2 id="team-roles-title">The people behind your care</h2></div>

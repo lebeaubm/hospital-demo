@@ -115,6 +115,28 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="home-section" aria-labelledby="home-faq-title">
+        <div className="home-container home-faq__layout">
+          <div>
+            <h2 id="home-faq-title">Frequently asked questions</h2>
+          </div>
+          <div className="home-faq__list">
+            <details className="home-faq__item">
+              <summary>How do I get started with home health care?</summary>
+              <p>Call <a href="tel:9516213600">(951) 621-3600</a> to talk about the care you need and what to do next.</p>
+            </details>
+            <details className="home-faq__item">
+              <summary>How can I check my insurance coverage?</summary>
+              <p><Link to="/contact">Contact our office</Link> with the name of your insurance plan. We can discuss coverage and payment options.</p>
+            </details>
+            <details className="home-faq__item">
+              <summary>Where can my doctor find the face-to-face encounter form?</summary>
+              <p>The blank F2F template is available under <Link to="/doctors#doctor-resources">Doctor resources</Link>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
       <section className="home-final-cta" aria-labelledby="home-final-cta-title">
         <div className="home-container home-final-cta__inner">
           <div>
