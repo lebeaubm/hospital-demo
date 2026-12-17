@@ -4,7 +4,7 @@ export default function AccountLayout({ title, description, children }) {
   return (
     <div className="auth-page">
       <header className="auth-page__header">
-        <img src="/favicon.svg" alt="" width="54" height="54" />
+        <img src="/peaceloving-logo.png" alt="" width="60" height="54" />
         <p className="page-eyebrow">Peaceloving Home Health</p>
         <h1>{title}</h1>
         <p>{description}</p>

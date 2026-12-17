@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import PageHero from '../components/PageHero'
 import { acceptedCoverage } from '../data/siteContent'
 
@@ -24,7 +25,9 @@ export default function Referral() {
         eyebrow="Home health referrals"
         title="Refer a patient"
         description="Tell us what care the patient needs and who our intake team can contact."
-      />
+      >
+        <Link className="btn btn-outline-primary" to="/doctors#doctor-resources">Doctor resources</Link>
+      </PageHero>
 
       <section className="contact-message-panel page-section col-lg-9 mx-auto" aria-labelledby="referral-form-title">
         <h2 id="referral-form-title">Referral form</h2>

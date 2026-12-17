@@ -169,7 +169,7 @@ function App() {
       <nav ref={navigation} className="navbar navbar-expand-xl navbar-dark bg-primary site-header" aria-label="Main navigation" onClick={(event) => { if (event.target.closest('a')) closeNavigation() }}>
         <div className="container">
           <NavLink className="navbar-brand" to="/" aria-label="Peaceloving Home Health, home">
-            <img src="/favicon.svg" className="navbar-brand-icon" width="36" height="36" alt="" />
+            <img src="/peaceloving-logo.png" className="navbar-brand-icon" width="40" height="36" alt="" />
             <span>Peaceloving{' '}<span className="navbar-brand-subtitle">Home Health Inc.</span></span>
           </NavLink>
           <button
