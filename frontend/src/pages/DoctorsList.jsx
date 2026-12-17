@@ -94,18 +94,6 @@ export default function DoctorsList() {
     <div className="py-4">
       <PageHeader title="Find a Doctor" description="Search by name, specialty, or location, then view a doctor’s details." eyebrow="Doctor directory" />
       
-      <section className="contact-message-panel mb-4" id="doctor-resources" aria-labelledby="doctor-resources-title">
-        <h2 id="doctor-resources-title">Doctor resources</h2>
-        <p>Download the blank face-to-face (F2F) encounter template for home health referrals.</p>
-        <a
-          className="btn btn-outline-primary"
-          href="/forms/home-health-f2f-encounter-template.pdf"
-          download="Home Health Services F2F Encounter Template.pdf"
-        >
-          Download F2F encounter template (PDF)
-        </a>
-      </section>
-
       {/* Search and Filter Controls */}
       <div className="card mb-4 shadow-sm">
         <div className="card-body">
