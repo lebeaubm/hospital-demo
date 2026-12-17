@@ -42,6 +42,7 @@ export default function Home() {
             <div className="home-hero__actions">
               <a className="btn btn-primary home-button" href="tel:9516213600">Call (951) 621-3600</a>
               <Link className="btn btn-outline-primary home-button home-button--outline" to="/contact">Contact us</Link>
+              <Link className="btn btn-outline-primary home-button home-button--outline" to="/referral">Refer a patient</Link>
             </div>
           </div>
 
