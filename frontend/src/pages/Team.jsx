@@ -16,12 +16,12 @@ export default function Team({ showAccountAccess = true, accountSite }) {
         </article>)}</div>
         <p className="team-careers-link">Interested in joining us? <Link to="/careers">View careers <span aria-hidden="true">→</span></Link></p>
       </section>
-      {showAccountAccess && <section className="team-access" aria-labelledby="team-access-title">
+      {showAccountAccess && <section className={accountSite ? 'team-access team-access--website' : 'team-access'} aria-labelledby="team-access-title">
         {accountSite ? <>
           <div><h2 id="team-access-title">Access your account</h2><p>Sign in or create a website account. Contact our office for staff access.</p></div>
           <div className="page-actions">
-            <a className="btn btn-primary" href={new URL('/login/', accountSite).href}>Sign in</a>
-            <a className="btn btn-outline-primary" href={new URL('/sign-up/', accountSite).href}>Create an account</a>
+            <a className="btn btn-primary btn-lg" href={new URL('/login/', accountSite).href}>Sign in</a>
+            <a className="btn btn-primary btn-lg" href={new URL('/sign-up/', accountSite).href}>Sign up</a>
           </div>
         </> : <>
           <div><h2 id="team-access-title">Access your account</h2><p>Patients can sign in or create an account. Contact our office for staff access.</p></div>
