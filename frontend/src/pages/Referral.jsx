@@ -6,7 +6,7 @@ const referralServices = [
   'Skilled nursing',
   'Physical, occupational, or speech therapy',
   'Home health aide',
-  'Help choosing a service',
+  'Not sure',
 ]
 
 export default function Referral() {
@@ -31,6 +31,7 @@ export default function Referral() {
         <p className="small" id="referral-preview-notice">
           Preview only. Use made-up information. This form does not save or send referrals.
         </p>
+        <p>Questions? <a href="tel:9516213600">Call intake at (951) 621-3600</a>.</p>
         {completed && (
           <div className="alert alert-success" role="status">
             Test referral complete. No information was saved or sent.
@@ -39,11 +40,23 @@ export default function Referral() {
 
         <form onSubmit={handleSubmit} onChange={() => setCompleted(false)} aria-describedby="referral-preview-notice" autoComplete="off">
           <fieldset>
-            <legend className="h5 mb-3">Patient and care needs</legend>
+            <legend className="h5 mb-3">Patient information</legend>
             <div className="row g-3">
               <div className="col-md-6">
-                <label className="form-label" htmlFor="referral-patient-name">Patient full name</label>
-                <input className="form-control" id="referral-patient-name" maxLength={100} required />
+                <label className="form-label" htmlFor="referral-patient-first">Patient first name</label>
+                <input className="form-control" id="referral-patient-first" maxLength={100} required />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="referral-patient-last">Patient last name</label>
+                <input className="form-control" id="referral-patient-last" maxLength={100} required />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="referral-patient-dob">Patient date of birth (optional)</label>
+                <input className="form-control" id="referral-patient-dob" type="date" />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="referral-patient-phone">Patient callback number</label>
+                <input className="form-control" id="referral-patient-phone" type="tel" maxLength={30} required />
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="referral-patient-zip">Patient ZIP code</label>
@@ -61,7 +74,8 @@ export default function Referral() {
                 <select className="form-select" id="referral-coverage" defaultValue="" required>
                   <option value="" disabled>Select coverage</option>
                   {acceptedCoverage.map(coverage => <option key={coverage}>{coverage}</option>)}
-                  <option>Other or unsure</option>
+                  <option>Other</option>
+                  <option>Not sure</option>
                 </select>
               </div>
             </div>
@@ -71,8 +85,22 @@ export default function Referral() {
             <legend className="h5 mb-3">Referring contact</legend>
             <div className="row g-3">
               <div className="col-md-6">
-                <label className="form-label" htmlFor="referral-contact-name">Your full name</label>
-                <input className="form-control" id="referral-contact-name" maxLength={100} required />
+                <label className="form-label" htmlFor="referral-contact-first">Your first name</label>
+                <input className="form-control" id="referral-contact-first" maxLength={100} required />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="referral-contact-last">Your last name</label>
+                <input className="form-control" id="referral-contact-last" maxLength={100} required />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="referral-role">Your relationship to the patient</label>
+                <select className="form-select" id="referral-role" defaultValue="" required>
+                  <option value="" disabled>Select your role</option>
+                  <option>Self</option>
+                  <option>Family member or caregiver</option>
+                  <option>Healthcare provider or office staff</option>
+                  <option>Other</option>
+                </select>
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="referral-organization">Organization (optional)</label>
@@ -83,8 +111,12 @@ export default function Referral() {
                 <input className="form-control" id="referral-email" type="email" maxLength={254} required />
               </div>
               <div className="col-md-6">
-                <label className="form-label" htmlFor="referral-phone">Your phone (optional)</label>
-                <input className="form-control" id="referral-phone" type="tel" maxLength={30} />
+                <label className="form-label" htmlFor="referral-phone">Your phone</label>
+                <input className="form-control" id="referral-phone" type="tel" maxLength={30} required />
+              </div>
+              <div className="col-12">
+                <label className="form-label" htmlFor="referral-reason">Reason for referral (optional)</label>
+                <textarea className="form-control" id="referral-reason" rows={3} maxLength={500} />
               </div>
             </div>
           </fieldset>
