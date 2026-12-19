@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { api } from '../api/client'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -23,6 +25,102 @@ const adminTasks = [
   { title: 'Contact messages', description: 'Review messages from the Contact page.', to: '/admin/contact-messages' },
 ]
 
+const patientFields = [
+  ['First name', 'patient_first_name'],
+  ['Last name', 'patient_last_name'],
+  ['Date of birth', 'patient_dob'],
+  ['Callback number', 'patient_phone'],
+  ['ZIP code', 'patient_zip'],
+  ['Insurance or payment', 'coverage'],
+  ['Service requested', 'service'],
+]
+
+const referrerFields = [
+  ['First name', 'contact_first_name'],
+  ['Last name', 'contact_last_name'],
+  ['Role', 'role'],
+  ['Organization', 'organization'],
+  ['Email', 'contact_email'],
+  ['Phone', 'contact_phone'],
+  ['Reason for referral', 'reason'],
+]
+
+function ReferralDetails({ title, fields, details }) {
+  return (
+    <div className="col-md-6">
+      <h3 className="h6">{title}</h3>
+      <dl>
+        {fields.map(([label, key]) => (
+          <div className="mb-2" key={key}>
+            <dt>{label}</dt>
+            <dd className="mb-0">{details[key] || '—'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+function SavedReferrals() {
+  const [page, setPage] = useState(1)
+  const [request, setRequest] = useState(0)
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api.get('/api/staff/preview/referrals/', { params: { page }, signal: controller.signal })
+      .then(({ data }) => setResult(data))
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true)
+      })
+    return () => controller.abort()
+  }, [page, request])
+
+  function loadPage(nextPage) {
+    setResult(null)
+    setError(false)
+    setPage(nextPage)
+    setRequest(value => value + 1)
+  }
+
+  return (
+    <section className="portal-admin-section" id="saved-referrals" aria-labelledby="saved-referrals-title">
+      <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+        <div>
+          <h2 id="saved-referrals-title">Saved referrals</h2>
+          <p>Demo referrals saved by the preview form.</p>
+        </div>
+        <button className="btn btn-outline-primary" type="button" onClick={() => loadPage(1)}>Refresh referrals</button>
+      </div>
+      {error && <p className="alert alert-danger" role="alert">Could not load referrals. Try refreshing the list.</p>}
+      {!error && !result && <p role="status">Loading referrals…</p>}
+      {result?.count === 0 && <p>No test referrals have been submitted yet.</p>}
+      {result?.results.map(({ id, details, created_at }) => (
+        <details className="card p-3 mb-2" key={id}>
+          <summary>
+            <strong>{details.patient_first_name} {details.patient_last_name}</strong>
+            {' · '}{details.service}{' · '}
+            <time dateTime={created_at}>{new Date(created_at).toLocaleString()}</time>
+          </summary>
+          <p className="small text-break mt-3">Confirmation ID: {id}</p>
+          <div className="row">
+            <ReferralDetails title="Patient information" fields={patientFields} details={details} />
+            <ReferralDetails title="Referring contact" fields={referrerFields} details={details} />
+          </div>
+        </details>
+      ))}
+      {(result?.previous || result?.next) && (
+        <div className="d-flex align-items-center gap-2 mt-3">
+          <button className="btn btn-outline-primary" type="button" disabled={!result.previous} onClick={() => loadPage(page - 1)}>Previous</button>
+          <span>Page {page}</span>
+          <button className="btn btn-outline-primary" type="button" disabled={!result.next} onClick={() => loadPage(page + 1)}>Next</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function StaffPortal() {
   const { user } = useAuth()
   const isOwner = user?.role === 'OWNER'
@@ -44,6 +142,7 @@ export default function StaffPortal() {
           </Link>
         ))}
       </div>
+      {window.location.hostname === 'peaceloving-preview.onrender.com' && <SavedReferrals />}
       {user?.role === 'ADMIN' && <section className="portal-admin-section">
         <h2>Administration</h2>
         <p>Manage accounts and follow up on applications and messages.</p>
