@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import PageHero from '../components/PageHero'
 import { teamRoles } from '../data/siteContent'
 
-export default function Team({ showAccountAccess = true }) {
+export default function Team({ showAccountAccess = true, accountSite }) {
   return (
     <div className="public-page">
       <PageHero eyebrow="Our team" title="Your home health team" description="Nurses, therapists, aides, and coordinators work with you, your family, and your physician."
@@ -17,8 +17,16 @@ export default function Team({ showAccountAccess = true }) {
         <p className="team-careers-link">Interested in joining us? <Link to="/careers">View careers <span aria-hidden="true">→</span></Link></p>
       </section>
       {showAccountAccess && <section className="team-access" aria-labelledby="team-access-title">
-        <div><h2 id="team-access-title">Access your account</h2><p>Patients can sign in or create an account. Contact our office for staff access.</p></div>
-        <div className="page-actions"><Link className="btn btn-primary" to="/login">Sign in</Link><Link className="btn btn-outline-primary" to="/register">Create patient account</Link></div>
+        {accountSite ? <>
+          <div><h2 id="team-access-title">Access your account</h2><p>Sign in or create a website account. Contact our office for staff access.</p></div>
+          <div className="page-actions">
+            <a className="btn btn-primary" href={new URL('/login/', accountSite).href}>Sign in</a>
+            <a className="btn btn-outline-primary" href={new URL('/sign-up/', accountSite).href}>Create an account</a>
+          </div>
+        </> : <>
+          <div><h2 id="team-access-title">Access your account</h2><p>Patients can sign in or create an account. Contact our office for staff access.</p></div>
+          <div className="page-actions"><Link className="btn btn-primary" to="/login">Sign in</Link><Link className="btn btn-outline-primary" to="/register">Create patient account</Link></div>
+        </>}
       </section>}
     </div>
   )

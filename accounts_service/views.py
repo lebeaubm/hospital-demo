@@ -1,0 +1,93 @@
+from base64 import b64decode
+from binascii import Error as Base64Error
+from hashlib import sha256
+from io import BytesIO
+
+from django.conf import settings
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.views import LoginView
+from django.core.cache import cache
+from django.db import DatabaseError, IntegrityError, connection, transaction
+from django.http import FileResponse, HttpResponse, HttpResponseForbidden
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+
+def over_limit(action, value, limit):
+    # The Render service starts one worker, so its cache is shared by all request threads.
+    key = f"accounts:{action}:{sha256(value.encode()).hexdigest()}"
+    cache.add(key, 0, timeout=300)
+    try:
+        return cache.incr(key) > limit
+    except ValueError:
+        cache.add(key, 1, timeout=300)
+        return False
+
+
+class AccountLogin(LoginView):
+    def post(self, request, *args, **kwargs):
+        username = request.POST.get("username", "").strip().casefold()
+        if over_limit("login", username, 10):
+            return HttpResponse("Too many sign-in attempts. Try again in a few minutes.", status=429)
+        return super().post(request, *args, **kwargs)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def signup(request):
+    form = UserCreationForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        if over_limit("signup", request.META.get("REMOTE_ADDR", ""), 15):
+            return HttpResponse("Too many sign-up attempts. Try again in a few minutes.", status=429)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save()
+            except IntegrityError:
+                if not get_user_model().objects.filter(username=form.cleaned_data["username"]).exists():
+                    raise
+                form.add_error("username", "A user with that username already exists.")
+            else:
+                login(request, user)
+                return redirect("account")
+    return render(request, "signup.html", {"form": form})
+
+
+@never_cache
+@login_required
+@require_GET
+def account(request):
+    return render(request, "account.html")
+
+
+@never_cache
+@login_required
+@require_GET
+def download_f2f(request):
+    if not request.user.is_staff:
+        return HttpResponseForbidden("The F2F template is available to authorized staff.")
+    try:
+        data = b64decode(settings.F2F_TEMPLATE_BASE64_PATH.read_bytes().strip(), validate=True)
+    except (OSError, Base64Error):
+        data = b""
+    if not data.startswith(b"%PDF-"):
+        return HttpResponse("The blank template is temporarily unavailable.", status=503)
+    return FileResponse(
+        BytesIO(data),
+        as_attachment=True,
+        filename="Home Health Services F2F Encounter Template.pdf",
+        content_type="application/pdf",
+    )
+
+
+@require_GET
+def health(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except DatabaseError:
+        return HttpResponse("Unavailable", status=503)
+    return HttpResponse("OK", content_type="text/plain")

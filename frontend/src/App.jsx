@@ -28,6 +28,7 @@ import { useAuth } from './context/AuthContext'
 import { clearTokens } from './api/client'
 
 const publicSite = import.meta.env.VITE_PUBLIC_SITE === 'true'
+const accountSite = publicSite ? import.meta.env.VITE_ACCOUNT_SITE_URL : undefined
 
 const Profile = lazy(() => import('./pages/Profile'))
 const PatientPortal = lazy(() => import('./pages/PatientPortal'))
@@ -235,7 +236,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/team" element={<Team showAccountAccess={!publicSite} />} />
+          <Route path="/team" element={<Team showAccountAccess={!publicSite || Boolean(accountSite)} accountSite={accountSite} />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/primary-care" element={<ServicePrimaryCare />} />
           <Route path="/services/cardiology" element={<ServiceCardiology />} />

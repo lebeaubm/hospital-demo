@@ -1,0 +1,53 @@
+from base64 import b64encode
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+
+
+class AccountTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.members = get_user_model().objects
+        self.staff = self.members.create_user("office-test", password="Magenta!Bridge!441", is_staff=True)
+
+    def test_public_registration_cannot_grant_staff_access(self):
+        response = self.client.post(reverse("signup"), {
+            "username": "sample-member",
+            "password1": "Purple!Mountain!911",
+            "password2": "Purple!Mountain!911",
+            "is_staff": "true",
+        })
+        self.assertRedirects(response, reverse("account"))
+        self.assertFalse(self.members.get(username="sample-member").is_staff)
+        self.assertNotContains(self.client.get(reverse("account")), "Download the blank F2F template")
+        self.assertEqual(self.client.get(reverse("f2f")).status_code, 403)
+
+    def test_download_redirects_guest_and_returns_pdf_to_staff(self):
+        response = self.client.get(reverse("f2f"))
+        self.assertRedirects(response, "/login/?next=/doctors/f2f/")
+        self.assertTrue(self.client.login(username="office-test", password="Magenta!Bridge!441"))
+        self.assertContains(self.client.get(reverse("account")), "Download the blank F2F template")
+        pdf = b"%PDF-1.4\nBlank F2F test fixture\n%%EOF"
+        with TemporaryDirectory() as folder:
+            path = Path(folder, "f2f.b64")
+            path.write_bytes(b64encode(pdf))
+            with override_settings(F2F_TEMPLATE_BASE64_PATH=path):
+                response = self.client.get(reverse("f2f"))
+                self.assertEqual(response.headers["Content-Type"], "application/pdf")
+                self.assertIn("no-store", response.headers["Cache-Control"])
+                self.assertEqual(b"".join(response.streaming_content), pdf)
+
+    def test_clinical_urls_do_not_exist(self):
+        for url in ("/api/records/me/", "/api/appointments/", "/api/preview/referrals/", "/portal/"):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_sign_up_and_login_require_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        for route in ("signup", "login"):
+            with self.subTest(route=route):
+                self.assertEqual(client.post(reverse(route), {}).status_code, 403)
