@@ -1149,3 +1149,8 @@ class FamilyMember(models.Model):
         if self.member_user:
             return self.member_user.get_full_name()
         return f"{self.first_name} {self.last_name}".strip()
+
+class DemoReferral(models.Model):
+    id = models.UUIDField(primary_key=True, editable=False)
+    details = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
