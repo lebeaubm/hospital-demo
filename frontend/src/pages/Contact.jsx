@@ -29,7 +29,7 @@ function submissionError(error) {
   return 'Your sample message could not be saved. Please try again later.'
 }
 
-export default function Contact() {
+export default function Contact({ showMessageForm = true }) {
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -80,7 +80,7 @@ export default function Contact() {
   return (
     <div className="public-page">
       <PageHero eyebrow="Contact us" title="Let’s talk about care" />
-      <div className="contact-layout page-section">
+      <div className={showMessageForm ? 'contact-layout page-section' : 'page-section'}>
         <div>
           <section className="contact-call-card" aria-labelledby="contact-call-title">
             <h2 id="contact-call-title">Speak with our team</h2>
@@ -92,7 +92,7 @@ export default function Contact() {
             <div><h3>Visit our office</h3><p>1307 W 6th Street, Suite 220C<br />Corona, CA 92882</p><p>Call to confirm office hours before visiting.</p><a className="page-text-link" href="https://www.google.com/maps/search/?api=1&query=1307+W+6th+Street+Suite+220C+Corona+CA+92882" target="_blank" rel="noreferrer">Get directions <span aria-hidden="true">↗</span></a></div>
           </div>
         </div>
-        <section className="contact-message-panel" id="send-message" aria-labelledby="send-message-title">
+        {showMessageForm && <section className="contact-message-panel" id="send-message" aria-labelledby="send-message-title">
           <h2 id="send-message-title">Send a message</h2>
           <p className="small text-muted" id="contact-demo-notice">Demo form · Use sample information.</p>
           {success && <div className="alert alert-success" role="status">{success}</div>}
@@ -110,7 +110,7 @@ export default function Contact() {
               </div>
             </fieldset>
           </form>
-        </section>
+        </section>}
       </div>
       <ServiceArea />
     </div>

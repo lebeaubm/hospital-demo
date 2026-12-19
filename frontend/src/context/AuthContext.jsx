@@ -3,13 +3,15 @@ import { clearTokens, getAccessToken, refreshAccessToken } from '../api/client'
 import { getUserFromToken, restoreAuthSession } from '../utils/auth'
 
 const AuthContext = createContext(null)
+const publicSite = import.meta.env.VITE_PUBLIC_SITE === 'true'
 
 export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [user, setUser] = useState(null)
-  const [authLoading, setAuthLoading] = useState(true)
+  const [authLoading, setAuthLoading] = useState(!publicSite)
 
   useEffect(() => {
+    if (publicSite) return
     let cancelled = false
     restoreAuthSession(localStorage, refreshAccessToken).then((userInfo) => {
       if (cancelled) return

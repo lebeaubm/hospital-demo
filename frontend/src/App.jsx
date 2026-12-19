@@ -27,6 +27,8 @@ import PortalLayout from './components/PortalLayout'
 import { useAuth } from './context/AuthContext'
 import { clearTokens } from './api/client'
 
+const publicSite = import.meta.env.VITE_PUBLIC_SITE === 'true'
+
 const Profile = lazy(() => import('./pages/Profile'))
 const PatientPortal = lazy(() => import('./pages/PatientPortal'))
 const Appointments = lazy(() => import('./pages/Appointments'))
@@ -233,15 +235,16 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/team" element={<Team />} />
+          <Route path="/team" element={<Team showAccountAccess={!publicSite} />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/primary-care" element={<ServicePrimaryCare />} />
           <Route path="/services/cardiology" element={<ServiceCardiology />} />
           <Route path="/services/orthopedics" element={<ServiceOrthopedics />} />
           <Route path="/services/pediatrics" element={<ServicePediatrics />} />
-          <Route path="/careers" element={<Careers />} />
-          <Route path="/contact" element={<Contact />} />
+          <Route path="/careers" element={<Careers showApplication={!publicSite} />} />
+          <Route path="/contact" element={<Contact showMessageForm={!publicSite} />} />
           <Route path="/referral" element={<Referral />} />
+          {!publicSite && <>
           <Route path="/doctors" element={<DoctorsList />} />
           <Route path="/doctors/:id" element={<DoctorDetail />} />
           <Route path="/login" element={<Login />} />
@@ -402,6 +405,7 @@ function App() {
               </AdminProtectedRoute>
             }
           />
+          </>}
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
@@ -421,7 +425,7 @@ function App() {
                 <NavLink to="/contact">Contact</NavLink>
                 <NavLink to="/referral">Refer a patient</NavLink>
               </nav>
-              <p className="small text-muted mt-3 mb-0">Peaceloving Home Health Inc. · Demo site</p>
+              <p className="small text-muted mt-3 mb-0">Peaceloving Home Health Inc.{!publicSite && ' · Demo site'}</p>
             </div>
             <div className="col-md-6 text-md-end">
               <p className="mb-1"><strong>Call:</strong> <a href="tel:9516213600">(951) 621-3600</a></p>

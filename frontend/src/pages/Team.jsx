@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import PageHero from '../components/PageHero'
 import { teamRoles } from '../data/siteContent'
 
-export default function Team() {
+export default function Team({ showAccountAccess = true }) {
   return (
     <div className="public-page">
       <PageHero eyebrow="Our team" title="Your home health team" description="Nurses, therapists, aides, and coordinators work with you, your family, and your physician."
@@ -16,10 +16,10 @@ export default function Team() {
         </article>)}</div>
         <p className="team-careers-link">Interested in joining us? <Link to="/careers">View careers <span aria-hidden="true">→</span></Link></p>
       </section>
-      <section className="team-access" aria-labelledby="team-access-title">
+      {showAccountAccess && <section className="team-access" aria-labelledby="team-access-title">
         <div><h2 id="team-access-title">Access your account</h2><p>Patients can sign in or create an account. Contact our office for staff access.</p></div>
         <div className="page-actions"><Link className="btn btn-primary" to="/login">Sign in</Link><Link className="btn btn-outline-primary" to="/register">Create patient account</Link></div>
-      </section>
+      </section>}
     </div>
   )
 }
