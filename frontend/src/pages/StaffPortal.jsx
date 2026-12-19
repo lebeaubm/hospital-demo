@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { api } from '../api/client'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -23,6 +25,57 @@ const adminTasks = [
   { title: 'Contact messages', description: 'Review messages from the Contact page.', to: '/admin/contact-messages' },
 ]
 
+function OfficeCallbacks() {
+  const [query, setQuery] = useState({ page: 1 })
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api.get('/api/staff/office-callbacks/', { params: query, signal: controller.signal })
+      .then(response => setData(response.data))
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true)
+      })
+    return () => controller.abort()
+  }, [query])
+
+  function loadPage(page) {
+    setData(null)
+    setError(false)
+    setQuery({ page })
+  }
+
+  return (
+    <section className="portal-admin-section" id="office-callbacks" aria-labelledby="office-callbacks-title">
+      <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 id="office-callbacks-title">Office callback requests</h2>
+        <button className="btn btn-outline-primary" type="button" onClick={() => loadPage(1)}>Refresh requests</button>
+      </div>
+      {error && <p role="alert">Could not load callback requests. Try refreshing.</p>}
+      {!error && !data && <p role="status">Loading callback requests…</p>}
+      {data?.count === 0 && <p>No office callback requests yet.</p>}
+      {data?.results.map(request => (
+        <article className="card p-3 mb-2" key={request.id}>
+          <h3 className="h6">{request.practice}</h3>
+          <p className="mb-1">{request.contact_name}</p>
+          {request.work_phone && <p className="mb-1">Work phone {request.work_phone}</p>}
+          {request.work_email && <p className="mb-1">Work email {request.work_email}</p>}
+          {request.callback_time && <p className="mb-1">Best time to call {request.callback_time}</p>}
+          <time className="small text-muted" dateTime={request.created_at}>{new Date(request.created_at).toLocaleString()}</time>
+        </article>
+      ))}
+      {(data?.previous || data?.next) && (
+        <div className="d-flex gap-2 align-items-center">
+          <button type="button" className="btn btn-outline-primary" disabled={!data.previous} onClick={() => loadPage(query.page - 1)}>Previous</button>
+          <span>Page {query.page}</span>
+          <button type="button" className="btn btn-outline-primary" disabled={!data.next} onClick={() => loadPage(query.page + 1)}>Next</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function StaffPortal() {
   const { user } = useAuth()
   const isOwner = user?.role === 'OWNER'
@@ -44,6 +97,7 @@ export default function StaffPortal() {
           </Link>
         ))}
       </div>
+      {['STAFF', 'OWNER', 'ADMIN'].includes(user?.role) && <OfficeCallbacks />}
       {user?.role === 'ADMIN' && <section className="portal-admin-section">
         <h2>Administration</h2>
         <p>Manage accounts and follow up on applications and messages.</p>

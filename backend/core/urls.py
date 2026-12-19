@@ -1,4 +1,5 @@
 from django.urls import path
+from .office_callback_views import OfficeCallbackCreateView, StaffOfficeCallbackListView
 from .emr_views import DemoEMRChartView, DemoEMRNoteCreateView, DemoEMRNoteUpdateView, DemoEMRPatientListView
 from .emr_workflow_views import (
     DemoEMRAssessmentCreateView, DemoEMRDashboardView, DemoEMRPatientStatusView,
@@ -108,6 +109,8 @@ urlpatterns = [
     path("auth/login/", LoginView.as_view(), name="login"),
     path("auth/refresh/", RefreshView.as_view(), name="token_refresh"),
     path("careers/applications/", CareerApplicationCreateView.as_view(), name="career_application_create"),
+    path("office-callbacks/", OfficeCallbackCreateView.as_view(), name="office_callback_create"),
+    path("staff/office-callbacks/", StaffOfficeCallbackListView.as_view(), name="office_callback_list"),
     path("contact/messages/", ContactMessageCreateView.as_view(), name="contact_message_create"),
     path("doctors/", DoctorListView.as_view(), name="doctor_list"),
     path("doctors/<int:pk>/", DoctorDetailView.as_view(), name="doctor_detail"),
