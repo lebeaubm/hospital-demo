@@ -1,13 +1,17 @@
 import os
 
 from django.http import Http404
-from rest_framework import serializers, status
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from rest_framework import generics, serializers, status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from .models import DemoReferral
+from .permissions import IsStaffUser
 
 
 SAMPLE_REFERRAL = {
@@ -36,15 +40,17 @@ class DemoReferralThrottle(AnonRateThrottle):
     rate = "10/minute"
 
 
-class DemoReferralCreateView(APIView):
-    authentication_classes = []
-    permission_classes = [AllowAny]
-    throttle_classes = [DemoReferralThrottle]
-
+class PreviewReferralOnlyMixin:
     def initial(self, request, *args, **kwargs):
         if os.environ.get("RENDER_EXTERNAL_HOSTNAME") != "peaceloving-preview-api.onrender.com":
             raise Http404
         return super().initial(request, *args, **kwargs)
+
+
+class DemoReferralCreateView(PreviewReferralOnlyMixin, APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [DemoReferralThrottle]
 
     def post(self, request):
         serializer = DemoReferralSerializer(data=request.data)
@@ -65,3 +71,20 @@ class DemoReferralCreateView(APIView):
             {"id": str(referral.pk)},
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+class DemoReferralListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DemoReferral
+        fields = ("id", "created_at", "details")
+
+
+class DemoReferralPagination(PageNumberPagination):
+    page_size = 20
+
+
+@method_decorator(never_cache, name="dispatch")
+class StaffDemoReferralListView(PreviewReferralOnlyMixin, generics.ListAPIView):
+    permission_classes = [IsStaffUser]
+    serializer_class = DemoReferralListSerializer
+    pagination_class = DemoReferralPagination
+    queryset = DemoReferral.objects.order_by("-created_at", "-pk")

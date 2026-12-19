@@ -1,5 +1,5 @@
 from django.urls import path
-from .demo_referral_views import DemoReferralCreateView
+from .demo_referral_views import DemoReferralCreateView, StaffDemoReferralListView
 from .f2f_views import F2FTemplateDownloadView
 from .emr_views import DemoEMRChartView, DemoEMRNoteCreateView, DemoEMRNoteUpdateView, DemoEMRPatientListView
 from .emr_workflow_views import (
@@ -110,6 +110,7 @@ urlpatterns = [
     path("auth/login/", LoginView.as_view(), name="login"),
     path("auth/refresh/", RefreshView.as_view(), name="token_refresh"),
     path("careers/applications/", CareerApplicationCreateView.as_view(), name="career_application_create"),
+    path("staff/preview/referrals/", StaffDemoReferralListView.as_view(), name="staff_demo_referral_list"),
     path("preview/referrals/", DemoReferralCreateView.as_view(), name="demo_referral_create"),
     path("contact/messages/", ContactMessageCreateView.as_view(), name="contact_message_create"),
     path("doctors/", DoctorListView.as_view(), name="doctor_list"),
