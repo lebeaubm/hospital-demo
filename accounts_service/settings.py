@@ -6,7 +6,11 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent
 DEBUG = os.environ.get("ACCOUNTS_LOCAL") == "1"
 SECRET_KEY = "django-insecure-local-account-tests-only" if DEBUG else os.environ["SECRET_KEY"]
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"] if DEBUG else [os.environ["RENDER_EXTERNAL_HOSTNAME"]]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"] if DEBUG else [
+    os.environ["RENDER_EXTERNAL_HOSTNAME"],
+    "peacelovinghomehealth.org",
+    "www.peacelovinghomehealth.org",
+]
 ROOT_URLCONF = "urls"
 
 INSTALLED_APPS = [
@@ -66,6 +70,8 @@ SESSION_COOKIE_AGE = 8 * 60 * 60
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+PUBLIC_BUILD = BASE_DIR.parent / "frontend" / "dist"
+WHITENOISE_ROOT = PUBLIC_BUILD
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 F2F_TEMPLATE_BASE64_PATH = Path(os.environ.get(
     "F2F_TEMPLATE_BASE64_PATH", "/etc/secrets/f2f-encounter.pdf.b64",

@@ -5,8 +5,7 @@
   {% if user.is_staff %}
     <section aria-labelledby="doctors-title">
       <h2 id="doctors-title">Doctors’ resources</h2>
-      <a class="button" href="{% url 'f2f' %}">Download the blank F2F template</a>
-      <p>Use the office’s approved system for completed forms.</p>
+      <a class="button" href="{% url 'doctors' %}">Open the Doctors page</a>
     </section>
   {% endif %}
   {% if user.is_superuser %}

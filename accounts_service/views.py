@@ -10,7 +10,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.db import DatabaseError, IntegrityError, connection, transaction
-from django.http import FileResponse, HttpResponse, HttpResponseForbidden
+from django.http import FileResponse, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
@@ -64,6 +64,31 @@ def account(request):
 
 
 @never_cache
+@require_GET
+def account_session(request):
+    return JsonResponse({
+        "signedIn": request.user.is_authenticated,
+        "canAccessDoctors": bool(request.user.is_authenticated and request.user.is_staff),
+    })
+
+
+@require_GET
+def public_site(request):
+    response = FileResponse((settings.PUBLIC_BUILD / "index.html").open("rb"), content_type="text/html")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@never_cache
+@login_required
+@require_GET
+def doctors(request):
+    if not request.user.is_staff:
+        return HttpResponseForbidden("The Doctors page is available to authorized staff.")
+    return render(request, "doctors.html")
+
+
+@never_cache
 @login_required
 @require_GET
 def download_f2f(request):
@@ -85,6 +110,8 @@ def download_f2f(request):
 
 @require_GET
 def health(request):
+    if not settings.DEBUG and not (settings.PUBLIC_BUILD / "index.html").is_file():
+        return HttpResponse("Unavailable", status=503)
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")

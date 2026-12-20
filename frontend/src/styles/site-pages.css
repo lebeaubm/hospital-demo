@@ -72,6 +72,8 @@
 .team-careers-link a { color: var(--brand-purple); font-weight: 700; }
 .team-access { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; background: var(--brand-gold-soft); border-radius: 1.2rem; padding: 2.5rem; margin-top: 2rem; }
 .team-access h2 { font-size: 1.65rem; }
+.team-access--website { border: 2px solid var(--brand-purple-deep); }
+.team-access--website .btn { min-width: 8rem; font-weight: 700; }
 .team-access p:not(.page-eyebrow) { line-height: 1.8; color: var(--text-secondary); margin-bottom: 0; max-width: 670px; }
 .application-intro { background: var(--brand-gold-soft); padding: 2rem; border-radius: 1rem; display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
 .application-intro h2 { font-size: 1.5rem; }

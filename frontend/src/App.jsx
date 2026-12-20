@@ -28,7 +28,8 @@ import { useAuth } from './context/AuthContext'
 import { clearTokens } from './api/client'
 
 const publicSite = import.meta.env.VITE_PUBLIC_SITE === 'true'
-const accountSite = publicSite ? import.meta.env.VITE_ACCOUNT_SITE_URL : undefined
+const sameOriginAccounts = publicSite && import.meta.env.VITE_SAME_ORIGIN_ACCOUNTS === 'true'
+const accountSite = publicSite && (sameOriginAccounts ? window.location.origin : import.meta.env.VITE_ACCOUNT_SITE_URL)
 
 const Profile = lazy(() => import('./pages/Profile'))
 const PatientPortal = lazy(() => import('./pages/PatientPortal'))
@@ -82,6 +83,7 @@ function App() {
   const navigate = useNavigate()
   const { pathname, hash } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [websiteSession, setWebsiteSession] = useState(null)
   const navigation = useRef(null)
   const mainContent = useRef(null)
   const menuToggle = useRef(null)
@@ -89,6 +91,27 @@ function App() {
   const isStaffWorkspace = isStaff && (/^\/(staff|admin|doctors)(\/|$)/.test(pathname) || pathname === '/portal/profile')
   const isPatientWorkspace = isAuthenticated && !isStaff && /^\/(portal|payment)(\/|$)/.test(pathname)
   const isWorkspace = isStaffWorkspace || isPatientWorkspace
+
+  useEffect(() => {
+    if (!sameOriginAccounts) return
+    let request
+    const readSession = () => {
+      request?.abort()
+      request = new AbortController()
+      fetch('/account/session/', { signal: request.signal })
+        .then((response) => response.ok ? response.json() : null)
+        .then(setWebsiteSession)
+        .catch((error) => {
+          if (error.name !== 'AbortError') setWebsiteSession(null)
+        })
+    }
+    readSession()
+    window.addEventListener('pageshow', readSession)
+    return () => {
+      request?.abort()
+      window.removeEventListener('pageshow', readSession)
+    }
+  }, [])
 
   const closeNavigation = () => {
     setMenuOpen(false)
@@ -213,6 +236,8 @@ function App() {
                   Contact
                 </NavLink>
               </li>
+              {websiteSession?.canAccessDoctors && <li className="nav-item"><a className="nav-link" href="/doctors/">Doctors</a></li>}
+              {websiteSession?.signedIn && <li className="nav-item"><a className="nav-link" href="/account/">My account</a></li>}
               {isStaff ? (
                 <li className="nav-item">
                   <NavLink className="nav-link nav-portal-link" to="/staff">{user?.role === 'OWNER' ? 'Owner portal' : 'Staff portal'}</NavLink>
@@ -236,7 +261,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/team" element={<Team showAccountAccess={!publicSite || Boolean(accountSite)} accountSite={accountSite} />} />
+          <Route path="/team" element={<Team showAccountAccess={!publicSite || Boolean(accountSite)} accountSite={accountSite} signedIn={websiteSession?.signedIn} />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/primary-care" element={<ServicePrimaryCare />} />
           <Route path="/services/cardiology" element={<ServiceCardiology />} />

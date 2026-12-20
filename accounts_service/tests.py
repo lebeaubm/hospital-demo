@@ -24,13 +24,16 @@ class AccountTests(TestCase):
         self.assertRedirects(response, reverse("account"))
         self.assertFalse(self.members.get(username="sample-member").is_staff)
         self.assertNotContains(self.client.get(reverse("account")), "Download the blank F2F template")
+        self.assertEqual(self.client.get(reverse("doctors")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("account_session")).json(), {"signedIn": True, "canAccessDoctors": False})
         self.assertEqual(self.client.get(reverse("f2f")).status_code, 403)
 
     def test_download_redirects_guest_and_returns_pdf_to_staff(self):
         response = self.client.get(reverse("f2f"))
         self.assertRedirects(response, "/login/?next=/doctors/f2f/")
         self.assertTrue(self.client.login(username="office-test", password="Magenta!Bridge!441"))
-        self.assertContains(self.client.get(reverse("account")), "Download the blank F2F template")
+        self.assertContains(self.client.get(reverse("doctors")), "Download the blank F2F template")
+        self.assertEqual(self.client.get(reverse("account_session")).json(), {"signedIn": True, "canAccessDoctors": True})
         pdf = b"%PDF-1.4\nBlank F2F test fixture\n%%EOF"
         with TemporaryDirectory() as folder:
             path = Path(folder, "f2f.b64")

@@ -4,12 +4,14 @@ services:
     runtime: python
     plan: starter
     region: oregon
-    rootDir: accounts_service
-    buildCommand: pip install -r requirements.txt && python -m django collectstatic --noinput --settings=settings
-    preDeployCommand: python -m django migrate --noinput --settings=settings
-    startCommand: gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT wsgi:application
+    rootDir: .
+    buildCommand: cd frontend && npm ci --no-audit --no-fund && VITE_PUBLIC_SITE=true VITE_SAME_ORIGIN_ACCOUNTS=true npm run build && cd ../accounts_service && pip install -r requirements.txt && python -m django collectstatic --noinput --settings=settings
+    preDeployCommand: cd accounts_service && python -m django migrate --noinput --settings=settings
+    startCommand: cd accounts_service && gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT wsgi:application
     healthCheckPath: /health/
     envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

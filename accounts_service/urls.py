@@ -1,17 +1,21 @@
 from django.contrib import admin
 from django.contrib.auth.views import LogoutView
-from django.urls import path
+from django.urls import path, re_path
 from django.views.generic import RedirectView
 
-from views import AccountLogin, account, download_f2f, health, signup
+from views import AccountLogin, account, account_session, doctors, download_f2f, health, public_site, signup
 
 urlpatterns = [
-    path("", account, name="account"),
+    path("account/", account, name="account"),
+    path("account/session/", account_session, name="account_session"),
     path("login/", AccountLogin.as_view(template_name="login.html"), name="login"),
     path("sign-up/", signup, name="signup"),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path("doctors/", doctors, name="doctors"),
     path("doctors/f2f/", download_f2f, name="f2f"),
     path("staff-admin/login/", RedirectView.as_view(pattern_name="login", query_string=True)),
     path("staff-admin/", admin.site.urls),
     path("health/", health, name="health"),
+    path("", public_site, name="public_home"),
+    re_path(r"^(?:about|team|contact|careers|referral|services(?:/(?:primary-care|cardiology|orthopedics|pediatrics))?)/?$", public_site),
 ]
