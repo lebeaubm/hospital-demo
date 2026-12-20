@@ -32,6 +32,8 @@ This repository contains a Django backend and React/Vite frontend deployed on Re
 
 ## Deployment notes
 
+- Build new website pages within the shared Peaceloving site layout. Reuse the main navigation, footer, typography, colors, and page components from the public site. Staff-only pages should use the shared layout while retaining server-side permission checks.
+
 - The frontend is a Vite static site under `frontend/`.
 - The backend is a Django service under `backend/`.
 - The production API URL is configured through `VITE_API_URL` and should point to the deployed backend.

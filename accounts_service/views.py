@@ -52,7 +52,7 @@ def signup(request):
                 form.add_error("username", "A user with that username already exists.")
             else:
                 login(request, user)
-                return redirect("account")
+                return redirect("public_home")
     return render(request, "signup.html", {"form": form})
 
 
@@ -85,7 +85,7 @@ def public_site(request):
 def doctors(request):
     if not request.user.is_staff:
         return HttpResponseForbidden("The Doctors page is available to authorized staff.")
-    return render(request, "doctors.html")
+    return public_site(request)
 
 
 @never_cache

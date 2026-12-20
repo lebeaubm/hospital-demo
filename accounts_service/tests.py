@@ -21,7 +21,7 @@ class AccountTests(TestCase):
             "password2": "Purple!Mountain!911",
             "is_staff": "true",
         })
-        self.assertRedirects(response, reverse("account"))
+        self.assertRedirects(response, reverse("public_home"), fetch_redirect_response=False)
         self.assertFalse(self.members.get(username="sample-member").is_staff)
         self.assertNotContains(self.client.get(reverse("account")), "Download the blank F2F template")
         self.assertEqual(self.client.get(reverse("doctors")).status_code, 403)
@@ -32,17 +32,27 @@ class AccountTests(TestCase):
         response = self.client.get(reverse("f2f"))
         self.assertRedirects(response, "/login/?next=/doctors/f2f/")
         self.assertTrue(self.client.login(username="office-test", password="Magenta!Bridge!441"))
-        self.assertContains(self.client.get(reverse("doctors")), "Download the blank F2F template")
         self.assertEqual(self.client.get(reverse("account_session")).json(), {"signedIn": True, "canAccessDoctors": True})
         pdf = b"%PDF-1.4\nBlank F2F test fixture\n%%EOF"
         with TemporaryDirectory() as folder:
             path = Path(folder, "f2f.b64")
             path.write_bytes(b64encode(pdf))
-            with override_settings(F2F_TEMPLATE_BASE64_PATH=path):
+            Path(folder, "index.html").write_text("<div id='root'></div>", encoding="utf-8")
+            with override_settings(F2F_TEMPLATE_BASE64_PATH=path, PUBLIC_BUILD=Path(folder)):
+                doctors = self.client.get(reverse("doctors"))
+                self.assertContains(doctors, "<div id='root'></div>")
+                self.assertIn("no-store", doctors.headers["Cache-Control"])
                 response = self.client.get(reverse("f2f"))
                 self.assertEqual(response.headers["Content-Type"], "application/pdf")
                 self.assertIn("no-store", response.headers["Cache-Control"])
                 self.assertEqual(b"".join(response.streaming_content), pdf)
+
+    def test_sign_in_redirects_to_the_homepage(self):
+        response = self.client.post(reverse("login"), {
+            "username": "office-test",
+            "password": "Magenta!Bridge!441",
+        })
+        self.assertRedirects(response, reverse("public_home"), fetch_redirect_response=False)
 
     def test_clinical_urls_do_not_exist(self):
         for url in ("/api/records/me/", "/api/appointments/", "/api/preview/referrals/", "/portal/"):

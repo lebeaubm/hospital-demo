@@ -9,6 +9,7 @@ import Team from './pages/Team'
 import Careers from './pages/Careers'
 import DoctorDetail from './pages/DoctorDetail'
 import DoctorsList from './pages/DoctorsList'
+import DoctorsResources from './pages/DoctorsResources'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -236,7 +237,10 @@ function App() {
                   Contact
                 </NavLink>
               </li>
-              {websiteSession?.canAccessDoctors && <li className="nav-item"><a className="nav-link" href="/doctors/">Doctors</a></li>}
+              {websiteSession?.canAccessDoctors && <li className="nav-item">
+                <a className={/^\/doctors\/?$/.test(pathname) ? 'nav-link active' : 'nav-link'} href="/doctors/"
+                  aria-current={/^\/doctors\/?$/.test(pathname) ? 'page' : undefined}>Doctors</a>
+              </li>}
               {websiteSession?.signedIn && <li className="nav-item"><a className="nav-link" href="/account/">My account</a></li>}
               {isStaff ? (
                 <li className="nav-item">
@@ -270,6 +274,7 @@ function App() {
           <Route path="/careers" element={<Careers showApplication={!publicSite} />} />
           <Route path="/contact" element={<Contact showMessageForm={!publicSite} />} />
           <Route path="/referral" element={<Referral />} />
+          {sameOriginAccounts && <Route path="/doctors/" element={websiteSession?.canAccessDoctors ? <DoctorsResources /> : null} />}
           {!publicSite && <>
           <Route path="/doctors" element={<DoctorsList />} />
           <Route path="/doctors/:id" element={<DoctorDetail />} />
