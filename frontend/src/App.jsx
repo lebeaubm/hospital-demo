@@ -10,7 +10,7 @@ import Careers from './pages/Careers'
 import DoctorDetail from './pages/DoctorDetail'
 import DoctorsList from './pages/DoctorsList'
 import DoctorsResources from './pages/DoctorsResources'
-import WebsiteAccount from './pages/WebsiteAccount'
+import WebsiteContent from './components/WebsiteContent'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -55,6 +55,7 @@ const AdminUserManagement = lazy(() => import('./pages/AdminUserManagement'))
 
 const pageTitles = {
   '/sign-up': 'Sign Up', '/account': 'My Account',
+  '/staff/office-callbacks': 'Office Callback Requests',
   '/': 'Home', '/about': 'About Us', '/team': 'Our Team', '/services': 'Services',
   '/services/primary-care': 'Primary Care', '/services/cardiology': 'Cardiology',
   '/services/orthopedics': 'Orthopedics', '/services/pediatrics': 'Pediatrics',
@@ -275,12 +276,13 @@ function App() {
           <Route path="/services/pediatrics" element={<ServicePediatrics />} />
           <Route path="/careers" element={<Careers showApplication={!publicSite} />} />
           <Route path="/contact" element={<Contact showMessageForm={!publicSite} />} />
-          <Route path="/referral" element={<Referral />} />
+          <Route path="/referral" element={<Referral showCallback={sameOriginAccounts} />} />
           {sameOriginAccounts && <Route path="/doctors/" element={websiteSession?.canAccessDoctors ? <DoctorsResources /> : null} />}
           {sameOriginAccounts && <>
-            <Route path="/login/" element={<WebsiteAccount />} />
-            <Route path="/sign-up/" element={<WebsiteAccount />} />
-            <Route path="/account/" element={<WebsiteAccount />} />
+            <Route path="/login/" element={<WebsiteContent className="auth-page" />} />
+            <Route path="/sign-up/" element={<WebsiteContent className="auth-page" />} />
+            <Route path="/account/" element={<WebsiteContent className="auth-page" />} />
+            <Route path="/staff/office-callbacks/" element={websiteSession?.canAccessDoctors && <WebsiteContent className="public-page" />} />
           </>}
           {!publicSite && <>
           <Route path="/doctors" element={<DoctorsList />} />
@@ -461,7 +463,7 @@ function App() {
                 <NavLink to="/team">Team</NavLink>
                 <NavLink to="/careers">Careers</NavLink>
                 <NavLink to="/contact">Contact</NavLink>
-                <NavLink to="/referral">Refer a patient</NavLink>
+                <NavLink to="/referral" reloadDocument>Refer a patient</NavLink>
               </nav>
               <p className="small text-muted mt-3 mb-0">Peaceloving Home Health Inc.{!publicSite && ' · Demo site'}</p>
             </div>

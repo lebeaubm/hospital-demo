@@ -4,17 +4,22 @@ from hashlib import sha256
 from io import BytesIO
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import LoginView
 from django.core.cache import cache
+from django.core.paginator import Paginator
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.http import FileResponse, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
+
+from callbacks.forms import OfficeCallbackForm
+from callbacks.models import OfficeCallback
 
 
 def over_limit(action, value, limit):
@@ -28,20 +33,20 @@ def over_limit(action, value, limit):
         return False
 
 
-class AccountPageResponse(TemplateResponse):
+class WebsitePageResponse(TemplateResponse):
     @property
     def rendered_content(self):
         shell = (settings.PUBLIC_BUILD / "index.html").read_text(encoding="utf-8")
         content = super().rendered_content
         return shell.replace(
             "</body>",
-            f'<template id="website-account-content">{content}</template></body>',
+            f'<template id="website-page-content">{content}</template></body>',
             1,
         )
 
 
 class AccountLogin(LoginView):
-    response_class = AccountPageResponse
+    response_class = WebsitePageResponse
 
     def post(self, request, *args, **kwargs):
         username = request.POST.get("username", "").strip().casefold()
@@ -68,14 +73,43 @@ def signup(request):
             else:
                 login(request, user)
                 return redirect("public_home")
-    return AccountPageResponse(request, "signup.html", {"form": form})
+    return WebsitePageResponse(request, "signup.html", {"form": form})
 
 
 @never_cache
 @login_required
 @require_GET
 def account(request):
-    return AccountPageResponse(request, "account.html")
+    return WebsitePageResponse(request, "account.html")
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def referral(request):
+    form = OfficeCallbackForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        if over_limit("office-callback", request.META.get("REMOTE_ADDR", ""), 15):
+            return WebsitePageResponse(request, "office_callback_form.html", {
+                "form": form,
+                "rate_limited": True,
+            }, status=429)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your office callback request was saved.")
+            return redirect("referral")
+    return WebsitePageResponse(request, "office_callback_form.html", {"form": form})
+
+
+@never_cache
+@login_required
+@require_GET
+def office_callback_inbox(request):
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Office callback requests are available to authorized staff.")
+    pages = Paginator(OfficeCallback.objects.all(), 25)
+    return WebsitePageResponse(request, "office_callback_inbox.html", {
+        "page": pages.get_page(request.GET.get("page")),
+    })
 
 
 @never_cache

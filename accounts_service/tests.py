@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from callbacks.models import OfficeCallback
 
 
 class AccountTests(TestCase):
@@ -64,11 +65,11 @@ class AccountTests(TestCase):
             with self.subTest(route=route):
                 page = self.client.get(reverse(route))
                 self.assertContains(page, "id='root'")
-                self.assertContains(page, 'id="website-account-content"')
+                self.assertContains(page, 'id="website-page-content"')
                 self.assertContains(page, 'name="csrfmiddlewaretoken"')
         self.client.force_login(self.staff)
         account = self.client.get(reverse("account"))
-        self.assertContains(account, 'id="website-account-content"')
+        self.assertContains(account, 'id="website-page-content"')
         self.assertContains(account, 'action="/logout/"')
         self.assertContains(account, 'href="/doctors/"')
         self.assertIn("no-store", account.headers["Cache-Control"])
@@ -77,6 +78,38 @@ class AccountTests(TestCase):
         for url in ("/api/records/me/", "/api/appointments/", "/api/preview/referrals/", "/portal/"):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_callback_is_saved_and_readable_only_by_staff_and_admin(self):
+        response = self.client.post(reverse("referral"), {
+            "email": "office@example.invalid",
+            "phone": "951-555-0100",
+            "message": OfficeCallback.Message.REFERRAL_PROCESS,
+        }, follow=True)
+        self.assertContains(response, "Your office callback request was saved.")
+        self.assertEqual(OfficeCallback.objects.count(), 1)
+        self.client.get(reverse("referral"))
+        self.assertEqual(OfficeCallback.objects.count(), 1)
+
+        inbox = reverse("office_callback_inbox")
+        self.assertEqual(self.client.get(inbox).status_code, 302)
+        member = self.members.create_user("regular-test")
+        self.client.force_login(member)
+        self.assertEqual(self.client.get(inbox).status_code, 403)
+
+        admin = self.members.create_superuser("admin-test")
+        for account in (self.staff, admin):
+            with self.subTest(account=account.username):
+                self.client.force_login(account)
+                response = self.client.get(inbox)
+                self.assertContains(response, "office@example.invalid")
+                self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_callback_rejects_free_text_messages_and_requires_csrf(self):
+        url = reverse("referral")
+        payload = {"email": "office@example.invalid", "phone": "951-555-0100", "message": "arbitrary text"}
+        self.assertContains(self.client.post(url, payload), "Select a valid choice")
+        self.assertEqual(Client(enforce_csrf_checks=True).post(url, payload).status_code, 403)
+        self.assertFalse(OfficeCallback.objects.exists())
 
     def test_sign_up_and_login_require_csrf(self):
         client = Client(enforce_csrf_checks=True)

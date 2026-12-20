@@ -1,6 +1,7 @@
 import PageHero from '../components/PageHero'
+import WebsiteContent from '../components/WebsiteContent'
 
-export default function Referral() {
+export default function Referral({ showCallback }) {
   return (
     <div className="public-page">
       <PageHero
@@ -14,6 +15,7 @@ export default function Referral() {
         <a className="btn btn-primary mb-3" href="tel:9516213600">Call Intake at (951) 621-3600</a>
         <p>Patients, families, and referring offices can call to discuss care needs, service availability, and how to send referral documents.</p>
       </section>
+      {showCallback && <WebsiteContent />}
     </div>
   )
 }

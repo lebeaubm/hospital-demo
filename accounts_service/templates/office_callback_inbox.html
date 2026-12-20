@@ -1,0 +1,39 @@
+<section class="page-section" aria-labelledby="callback-inbox-title">
+  <header class="section-heading">
+    <h1 id="callback-inbox-title">Office callback requests</h1>
+    <a href="{% url 'doctors' %}">Back to Doctors</a>
+  </header>
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Received</th>
+            <th scope="col">Office email</th>
+            <th scope="col">Office phone</th>
+            <th scope="col">Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for callback in page %}
+            <tr>
+              <td><time datetime="{{ callback.submitted_at|date:'c' }}">{{ callback.submitted_at|date:"M j, Y, g:i a T" }}</time></td>
+              <td>{{ callback.email }}</td>
+              <td>{{ callback.phone }}</td>
+              <td>{{ callback.get_message_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="page-actions" aria-label="Callback request pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p>No callback requests yet.</p>
+  {% endif %}
+</section>
