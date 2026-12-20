@@ -1,18 +1,19 @@
-{% extends "base.html" %}
-{% block content %}
+<header class="auth-page__header">
   <h1>Your account</h1>
   <p>Signed in as {{ user.username }}.</p>
+</header>
+<div class="auth-panel">
   {% if user.is_staff %}
-    <section aria-labelledby="doctors-title">
-      <h2 id="doctors-title">Doctors’ resources</h2>
-      <a class="button" href="{% url 'doctors' %}">Open the Doctors page</a>
+    <section class="mb-3" aria-labelledby="doctors-title">
+      <h2 id="doctors-title" class="h4">Doctors’ resources</h2>
+      <a class="btn btn-outline-primary" href="{% url 'doctors' %}">Open the Doctors page</a>
     </section>
   {% endif %}
   {% if user.is_superuser %}
-    <p><a href="{% url 'admin:index' %}">Manage accounts</a></p>
+    <p><a class="btn btn-outline-primary" href="{% url 'admin:index' %}">Manage accounts</a></p>
   {% endif %}
   <form method="post" action="{% url 'logout' %}">
     {% csrf_token %}
-    <button type="submit">Sign out</button>
+    <button class="btn btn-primary" type="submit">Sign out</button>
   </form>
-{% endblock %}
+</div>

@@ -11,7 +11,8 @@ from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.http import FileResponse, HttpResponse, HttpResponseForbidden, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -27,7 +28,21 @@ def over_limit(action, value, limit):
         return False
 
 
+class AccountPageResponse(TemplateResponse):
+    @property
+    def rendered_content(self):
+        shell = (settings.PUBLIC_BUILD / "index.html").read_text(encoding="utf-8")
+        content = super().rendered_content
+        return shell.replace(
+            "</body>",
+            f'<template id="website-account-content">{content}</template></body>',
+            1,
+        )
+
+
 class AccountLogin(LoginView):
+    response_class = AccountPageResponse
+
     def post(self, request, *args, **kwargs):
         username = request.POST.get("username", "").strip().casefold()
         if over_limit("login", username, 10):
@@ -53,14 +68,14 @@ def signup(request):
             else:
                 login(request, user)
                 return redirect("public_home")
-    return render(request, "signup.html", {"form": form})
+    return AccountPageResponse(request, "signup.html", {"form": form})
 
 
 @never_cache
 @login_required
 @require_GET
 def account(request):
-    return render(request, "account.html")
+    return AccountPageResponse(request, "account.html")
 
 
 @never_cache

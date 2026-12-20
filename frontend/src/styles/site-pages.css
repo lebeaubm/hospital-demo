@@ -109,6 +109,17 @@
 .auth-panel { padding: 2rem; border: 1px solid #e5dce9; border-top: 4px solid var(--brand-gold); border-radius: 1rem; background: var(--bg-primary); box-shadow: 0 12px 40px rgb(67 38 83 / 5%); }
 .auth-panel fieldset { min-width: 0; }
 .auth-panel .btn-primary { width: 100%; }
+.website-account-field input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+}
+.website-account-field input:focus-visible { outline: 3px solid var(--brand-gold); outline-offset: 2px; }
 .auth-panel__hint { color: var(--text-secondary); background: var(--brand-purple-soft); border-radius: 0.5rem; padding: 0.9rem 1rem; font-size: 0.85rem; line-height: 1.7; margin-bottom: 1.3rem; }
 .auth-panel__hint a { color: var(--brand-purple); text-decoration: underline; text-underline-offset: 0.2rem; }
 .auth-panel__switch { text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin: 1.5rem 0 0; }

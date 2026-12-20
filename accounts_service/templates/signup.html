@@ -1,12 +1,12 @@
-{% extends "base.html" %}
-{% block title %}Create an account{% endblock %}
-{% block content %}
+<header class="auth-page__header">
   <h1>Create an account</h1>
   <p>Choose a username without patient names or other personal information.</p>
+</header>
+<div class="auth-panel">
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Create account</button>
+    {% include "account_fields.html" %}
+    <button class="btn btn-primary" type="submit">Create account</button>
   </form>
-  <p><a href="{% url 'login' %}">Already have an account? Sign in</a></p>
-{% endblock %}
+  <p class="auth-panel__switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</div>

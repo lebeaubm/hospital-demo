@@ -10,6 +10,7 @@ import Careers from './pages/Careers'
 import DoctorDetail from './pages/DoctorDetail'
 import DoctorsList from './pages/DoctorsList'
 import DoctorsResources from './pages/DoctorsResources'
+import WebsiteAccount from './pages/WebsiteAccount'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -53,6 +54,7 @@ const AdminContactMessages = lazy(() => import('./pages/AdminContactMessages'))
 const AdminUserManagement = lazy(() => import('./pages/AdminUserManagement'))
 
 const pageTitles = {
+  '/sign-up': 'Sign Up', '/account': 'My Account',
   '/': 'Home', '/about': 'About Us', '/team': 'Our Team', '/services': 'Services',
   '/services/primary-care': 'Primary Care', '/services/cardiology': 'Cardiology',
   '/services/orthopedics': 'Orthopedics', '/services/pediatrics': 'Pediatrics',
@@ -275,6 +277,11 @@ function App() {
           <Route path="/contact" element={<Contact showMessageForm={!publicSite} />} />
           <Route path="/referral" element={<Referral />} />
           {sameOriginAccounts && <Route path="/doctors/" element={websiteSession?.canAccessDoctors ? <DoctorsResources /> : null} />}
+          {sameOriginAccounts && <>
+            <Route path="/login/" element={<WebsiteAccount />} />
+            <Route path="/sign-up/" element={<WebsiteAccount />} />
+            <Route path="/account/" element={<WebsiteAccount />} />
+          </>}
           {!publicSite && <>
           <Route path="/doctors" element={<DoctorsList />} />
           <Route path="/doctors/:id" element={<DoctorDetail />} />

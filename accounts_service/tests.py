@@ -11,6 +11,11 @@ from django.urls import reverse
 class AccountTests(TestCase):
     def setUp(self):
         cache.clear()
+        build = self.enterContext(TemporaryDirectory())
+        Path(build, "index.html").write_text(
+            "<html><body><div id='root'></div></body></html>", encoding="utf-8",
+        )
+        self.enterContext(override_settings(PUBLIC_BUILD=Path(build)))
         self.members = get_user_model().objects
         self.staff = self.members.create_user("office-test", password="Magenta!Bridge!441", is_staff=True)
 
@@ -53,6 +58,20 @@ class AccountTests(TestCase):
             "password": "Magenta!Bridge!441",
         })
         self.assertRedirects(response, reverse("public_home"), fetch_redirect_response=False)
+
+    def test_account_pages_supply_forms_to_the_site_shell(self):
+        for route in ("login", "signup"):
+            with self.subTest(route=route):
+                page = self.client.get(reverse(route))
+                self.assertContains(page, "id='root'")
+                self.assertContains(page, 'id="website-account-content"')
+                self.assertContains(page, 'name="csrfmiddlewaretoken"')
+        self.client.force_login(self.staff)
+        account = self.client.get(reverse("account"))
+        self.assertContains(account, 'id="website-account-content"')
+        self.assertContains(account, 'action="/logout/"')
+        self.assertContains(account, 'href="/doctors/"')
+        self.assertIn("no-store", account.headers["Cache-Control"])
 
     def test_clinical_urls_do_not_exist(self):
         for url in ("/api/records/me/", "/api/appointments/", "/api/preview/referrals/", "/portal/"):
